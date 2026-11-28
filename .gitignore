@@ -60,6 +60,7 @@ mailer.log
 
 # Ignore Byebug command history file.
 .byebug_history
+.pry_history
 
 # Ignore files with paswrdz.
 /config/local_env.yml
