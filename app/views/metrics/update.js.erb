@@ -9,7 +9,7 @@
   $('#modal-error-messages-container').html(errorsHtml);
 <% else %>
   // Close the modal or perform any other actions for success
-  new bootstrap.Modal(document.getElementById('exampleModal')).close()
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('exampleModal')).hide()
  // $('#exampleModal').modal("close")
 
 <% end %>

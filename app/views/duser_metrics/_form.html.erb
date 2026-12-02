@@ -13,27 +13,27 @@
     </div>
   <% end %>
 
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :duser_id, value: "Metric Owner: #{@duser_metric.duser.username}", class:"control-label" %><br>
     <%#= f.text_field @duser_metric.duser.username, readonly: true, class:"form-control" %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :metric_id , class:"control-label" %><br>
     <% @m = Metric.where( " duser_id = 1 or duser_id = ?", current_duser.id ) %>
     <%= f.select :metric_id, options_for_select(@m.map{ |c| [c.name, c.id, {'data-unit-name'=>Unit.find(c.unit_id).name}] }, selected_key = f.object.metric_id) %>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :value , class:"control-label" %><br>
     <%= f.number_field :value , class:"form-control" %>
     <%= f.label :value, value: @duser_metric.unit_name, class:"control-label", id: "modal_units_label" %><br>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <%= f.label :occur_dttm , class:"control-label" %><br>
     <%= f.datetime_select :occur_dttm , class:"form-control" %>
   </div>
   <div class="modal-footer">
     <%= f.submit class: "btn btn-primary" %>
-    <%= link_to "Cancel", "#", class: "btn", data: {dismiss: "modal"} %>
+    <%= link_to "Cancel", "#", class: "btn", data: { bs_dismiss: "modal" } %>
   </div>
 <% end %>
   </div>

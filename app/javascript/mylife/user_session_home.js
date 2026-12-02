@@ -30,14 +30,14 @@
       window.addEventListener('turbo:load', function () {
        // Use the global variable 'initialPage' to set the current page. Each page
        //that wants to do something needs to set this variable.
-       if (initialPage === "user_session_home") {
+       if (window.initialPage === "user_session_home") {
         // Perform actions specific to the user_session_home page
           console.log("user_session_home initialPage has been loaded")
           document.getElementById("show-chart").click();
           console.log("user_session show-chart id has been clicked")
           //document.getElementById("salt-row-for-new-user").click();
           //console.log("user_session salt-row-for-new-user has been clicked")
-       } else if (initialPage === "review_home") {
+       } else if (window.initialPage === "review_home") {
         // Perform actions specific to the review_home page
           console.log("review_home initialPage has been loaded")
           document.getElementById("show-chart").click();
@@ -46,7 +46,7 @@
           console.log("check on initialPage has fallen through")
        }
        //unset the variable so it is not inadvertently fired on other pages.
-       initialPage = "" 
+       window.initialPage = ""
       })
 
      /*

@@ -1,51 +1,40 @@
-// Entry point for the build script in your package.json
-// app/javascript/application.js
-console.log("Hello from application.js!")
-// jQuery - must be first and exposed globally
-import jQuery from 'jquery'
-window.$ = window.jQuery = jQuery
+// Entry point for the build script in your package.json (esbuild -> app/assets/builds)
 
+// jQuery, exposed globally for the *.js.erb responses and page scripts.
+// Must be imported first: imports are hoisted, so globals are set in ./jquery.
+import "./jquery"
+
+// rails-ujs handles remote: true, data-method and data-confirm.
 import Rails from "@rails/ujs"
 Rails.start()
 
-// Turbo (replaces Turbolinks)
-import "@hotwired/turbo-rails"
+// Turbo is loaded for its events (turbo:load), but Turbo Drive is disabled so
+// that rails-ujs and the server-rendered *.js.erb responses keep working.
+import { Turbo } from "@hotwired/turbo-rails"
+Turbo.session.drive = false
 
-// ActiveStorage (if you use file uploads)
 import * as ActiveStorage from "@rails/activestorage"
 ActiveStorage.start()
 
-// Bootstrap - expose globally for js.erb files
-import * as bootstrap from 'bootstrap/dist/js/bootstrap.bundle.js'
+// Bootstrap 5, exposed globally for the *.js.erb responses.
+import * as bootstrap from "bootstrap/dist/js/bootstrap.bundle.js"
 window.bootstrap = bootstrap
 
-// Highcharts
-// Highcharts v12 - modules self-register on import
-console.log("Highcharts version:", Highcharts.version)
-import Highcharts from 'highcharts'
-import 'highcharts/modules/exporting'
-console.log("Highcharts exporting module loaded.")
-import 'highcharts/highcharts-more'
-console.log("Highcharts more module loaded.")
-import 'highcharts/modules/dumbbell'
-console.log("Highcharts dumbbell module loaded.")
-import 'highcharts/modules/lollipop'
-console.log("Highcharts lollipop module loaded.")
-import 'highcharts/modules/broken-axis'
-console.log("Highcharts broken-axis module loaded.")    
-
+// Highcharts v12: modules self-register on import.
+import Highcharts from "highcharts"
+import "highcharts/modules/exporting"
+import "highcharts/highcharts-more"
+import "highcharts/modules/dumbbell"
+import "highcharts/modules/lollipop"
+import "highcharts/modules/broken-axis"
 window.Highcharts = Highcharts
-console.log("Highcharts modules loaded.")
 
-// Datetimepicker (requires jQuery to be loaded first)
-//import 'jquery-datetimepicker'
-
-// Social share button (if still using)
-import "social-share-button"
+// jquery-datetimepicker plugin; used by user_session/update.js.erb and
+// duser_metrics/create.js.erb. Attaches to the same bundled jQuery instance.
+import "jquery-datetimepicker"
 
 // ActionCable channels
 import "./channels"
 
-// Your app code
+// App code
 import "./mylife"
-console.log("MyLife app code loaded.")

@@ -6,16 +6,6 @@ class ApplicationController < ActionController::Base
   before_action :configure_permitted_parameters  , if: :devise_controller?
   #before_action :log_action 
 
-  def respond_modal_with(*args, &blk)
-    Rails.logger.info "respond_modal_with args:" + show_args(*args).to_s 
-    Rails.logger.info "respond_modal_with blk:" + blk.inspect
-    options = args.extract_options!
-    options[:responder] = ModalResponder
-    Rails.logger.info "respond_modal_with options:" + options.to_s
-    respond_with *args, options, &blk
-    Rails.logger.info "respond_modal_with Done"
-  end
-
   protected
   def configure_permitted_parameters
    #devise_parameter_sanitizer.for(:sign_up) << :username :birthdate

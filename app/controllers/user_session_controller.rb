@@ -91,7 +91,7 @@ end
     respond_to do |format|
       if @dm.save
 #        format.html { redirect_to user_session_home, notice: 'Entry was successfully updated.' }
-        format.json {render json: @dm, status => 200}
+        format.json { render json: @dm, status: :ok }
        # format.json { render json: @displayed_series, status: :success , location: @displayed_series }
 #        format.json { status: :succeed }
       else
@@ -106,12 +106,12 @@ end
     @dm = DuserMetric.find(params[:id])
     @dm.destroy 
     respond_with(@dm) do |format|
-       format.js { render :nothing => true, :layout => false  }
+       format.js { head :ok }
     end
   end
   def edit
     @duser_metric = DuserMetric.find(params[:id])
-    respond_modal_with @duser_metric 
+    respond_with @duser_metric
   end
   def show_unit_display
     Rails.logger.info "Params: #{params}"

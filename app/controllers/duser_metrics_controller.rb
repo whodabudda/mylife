@@ -91,7 +91,7 @@ class DuserMetricsController < ApplicationController
   #    if @duser_metric.save
   #      format.html { redirect_to @duser_metric, notice: 'Duser metric was successfully created.' }
   #      format.json { render :show, status: :created, location: @duser_metric }
-    #    format.js { render :controller => :user_session, :action => :create , notice: 'Duser metric was successfully cloned.' }
+    #    format.js { render "duser_metrics/create" }
   #      format.js {}
   #    else
   #      format.html { render :new }
@@ -111,7 +111,7 @@ class DuserMetricsController < ApplicationController
       if @duser_metric.save
         format.html { redirect_to @duser_metric, notice: 'Duser metric was successfully created.' }
         format.json { render :show, status: :created, location: @duser_metric }
-        format.js { render :controller => :user_session, :action => :create , notice: 'Duser metric was successfully cloned.' }
+        format.js { render "duser_metrics/create" }
       else
         format.html { render :new }
         format.json { render json: @duser_metric.errors, status: :unprocessable_entity }

@@ -6,6 +6,7 @@ FactoryBot.define do
     series_color {Faker::Color.hex_color}
     series_type {['metric','event'].sample}
     unit
+    after(:build) { |r| TestSupport.system_duser if r.duser_id == Duser.system_user }
     # Add other attributes as needed
   end
 end

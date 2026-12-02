@@ -23,7 +23,7 @@
   <% end %>
 
 <%# Rails.logger.info "review data in form: post_method: #{post_method}  #{review.inspect}"%>
-  <div class="form-group">
+  <div class="mb-3">
     <%= form.label :metric_id , class:"control-label" , hidden: post_method %>
     <% @m = Metric.where( " (duser_id = 1 or duser_id = ?) and series_type = ?", current_duser.id, "metric" ) %>
     <%= collection_select(:review,:metric_id,@m, :id, :name,{:selected => review.metric_id,prompt: true} ,onchange: "handleReviewChange()")%>
