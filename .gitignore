@@ -67,7 +67,6 @@ mailer.log
 /config/secrets.yml
 /config/database.yml
 /config/environments/production.rb
-/config/application.rb
 
 # Ignore files placed in a hold area
 app/assets/holdarea
@@ -88,12 +87,10 @@ public/uploads
 *.fragment
 tt*
 
-
 #ignore npm modules
 /node_modules
 /public/packs
 /public/packs-test
-/node_modules
 /yarn-error.log
 .yarn/
 yarn-debug.log*
@@ -109,20 +106,9 @@ puma.service
 scratchpad*
 
 #ignore symlink and deploy directories
-dev
+/dev
 releases/
-stage
-
-#ignore binarys
-bin/
-
-
-/public/packs
-/public/packs-test
-/node_modules
-/yarn-error.log
-yarn-debug.log*
-.yarn-integrity
+/stage
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
