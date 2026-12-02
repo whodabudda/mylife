@@ -8,7 +8,7 @@ gem 'logger', '~> 1.5'
 gem 'drb'
 gem 'ostruct'
 
-gem 'rails', '~> 7.1.0'
+gem 'rails', '~> 7.2.0'
 gem 'turbo-rails'
 gem 'stimulus-rails'
 gem 'jsbundling-rails'
@@ -24,7 +24,7 @@ gem "puma", ">= 3.12.2"
 #gem 'highstock-rails'
 #scary message for devise when running bundle install
 #will need to upgrade
-gem 'devise', '~>4.9'
+gem 'devise'
 #gem 'sassc-rails'
 gem 'dartsass-rails'
 gem 'rinruby', git: 'https://github.com/clbustos/rinruby' , branch: 'master'
@@ -34,7 +34,7 @@ gem 'rserve-client'
 #gem "rserve-client", git: "https://github.com/clbustos/Rserve-Ruby-client.git"
 
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
-gem 'jbuilder', '~> 2.5'
+gem 'jbuilder'
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
