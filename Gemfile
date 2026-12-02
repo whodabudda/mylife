@@ -8,7 +8,7 @@ gem 'logger', '~> 1.5'
 gem 'drb'
 gem 'ostruct'
 
-gem 'rails', '~> 7.0.0'
+gem 'rails', '~> 7.1.0'
 gem 'turbo-rails'
 gem 'stimulus-rails'
 gem 'jsbundling-rails'

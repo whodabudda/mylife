@@ -112,3 +112,6 @@ releases/
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# R plot images generated at runtime
+/app/assets/images/tmp/*

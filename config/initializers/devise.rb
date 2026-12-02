@@ -7,6 +7,7 @@ Devise.setup do |config|
   # Devise will use the `secret_key_base` on Rails 4+ applications as its `secret_key`
   # by default. You can change it below and use your own secret key.
   # config.secret_key = '2fa9cbf0df8c219afbdf8c0db0d015262f48e0b6cf01e81ed5d9b154044629a8bed0d963fdb75bd0f1c7fcc5e362dbc911b10ae2772518e01c3950530a12d16f'
+  config.secret_key = Rails.application.secret_key_base
 
   # ==> Mailer Configuration
   # Configure the e-mail address which will be shown in Devise::Mailer,

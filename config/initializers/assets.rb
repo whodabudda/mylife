@@ -14,3 +14,6 @@ Rails.application.config.assets.version = '1.0'
 # Add node_modules folder to the asset load path.
 Rails.application.config.assets.paths << Rails.root.join("node_modules")
 
+
+# Silence Sass deprecation warnings coming from Bootstrap's own SCSS.
+Rails.application.config.dartsass.build_options += ["--quiet-deps", "--silence-deprecation=import"]

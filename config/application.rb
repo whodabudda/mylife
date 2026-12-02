@@ -9,7 +9,7 @@ Bundler.require(*Rails.groups)
 module Mylife
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.0
+    config.load_defaults 7.1
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -19,6 +19,7 @@ module Mylife
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
     # app/classes is autoloaded automatically (every app/* subdirectory is).
+    config.autoload_lib(ignore: %w[assets tasks])
 
     # The app relies on rails-ujs remote forms (Turbo Drive is disabled), so keep
     # form_with generating data-remote="true" as it did before load_defaults 6.1.
