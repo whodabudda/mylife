@@ -44,7 +44,7 @@ class UnitsControllerTest < ActionDispatch::IntegrationTest
     #
     # the ids in the returned units should contain none of the ids from the unauthorized units
     assert (assigns(:units).map(&:id) - unauthrecs.map(&:id)) == assigns(:units).map(&:id) 
-    assert Unit.all.count == 9
+    assert_equal 9, Unit.count
   end
 
   test "should only create/update units that belong to current_duser" do
@@ -57,7 +57,7 @@ class UnitsControllerTest < ActionDispatch::IntegrationTest
     #should not yet have an id
     assert @unit.id.nil?
     #duser_id should have been assigned to the current_duser.id in the controller 
-    assert_equal @unit.duser_id, @duser.id
+    assert_equal @duser.id, @unit.duser_id
     #fill in some fields
     @unit.displ_name = 'mm'
     @unit.name = 'millimeters'
@@ -96,7 +96,7 @@ class UnitsControllerTest < ActionDispatch::IntegrationTest
     assert @unit.id.nil?
 
     #duser_id should have been assigned to the current_duser.id in the controller 
-    assert_equal @unit.duser_id, @duser.id
+    assert_equal @duser.id, @unit.duser_id
 
     #fill in some fields
     @unit.displ_name = 'mm'
@@ -144,14 +144,14 @@ class UnitsControllerTest < ActionDispatch::IntegrationTest
       FactoryBot.create(:metric, unit_id: @unit.id , duser_id: @duser.id)
     end
 
-    assert_equal Unit.count, 3
-    assert_equal Metric.count, 3
+    assert_equal 3, Unit.count
+    assert_equal 3, Metric.count
 
     #delete a unit. Should delete the metrics, reviews, and duser_metrics it is attached to  as well
     delete unit_path(@unit)
 
-    assert_equal Unit.count, 2
-    assert_equal Metric.count, 2
+    assert_equal 2, Unit.count
+    assert_equal 2, Metric.count
 
     assert_redirected_to units_path
   end

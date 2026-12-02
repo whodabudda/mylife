@@ -122,7 +122,8 @@ class DuserMetricsController < ApplicationController
   # PATCH/PUT /duser_metrics/1
   # PATCH/PUT /duser_metrics/1.json
   def update
-    if @duser_metric = DuserMetric.update(params[:duser_metrics].keys, params[:duser_metrics].values)
+    rows = duser_metrics_table_params
+    if @duser_metric = update_table_rows(rows)
       Rails.logger.info "Params id: #{params['id']}"
       @duser_metric = DuserMetric.find(params["id"])
       Rails.logger.info "After Update: #{@duser_metric}"
@@ -134,8 +135,9 @@ class DuserMetricsController < ApplicationController
   end
 
   def save_duser_metric_table
+    rows = duser_metrics_table_params
     respond_to do |format|
-      if @duser_metric = DuserMetric.update(params[:duser_metrics].keys, params[:duser_metrics].values)
+      if @duser_metric = update_table_rows(rows)
         format.html { redirect_to :controller => :user_session, :action => :home , notice: 'Duser metric was successfully updated.' }
         format.json { render :controller => :user_session, :action => :home , status: :ok, location: @duser_metric }
       else
@@ -166,6 +168,22 @@ class DuserMetricsController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_duser_metric
       @duser_metric = DuserMetric.find(params[:id])
+    end
+
+    # Rows from the duser_metrics table form: duser_metrics[<id>][field].
+    # Returns { id => permitted attributes } for DuserMetric.update(ids, values).
+    def duser_metrics_table_params
+      table = params.require(:duser_metrics)
+      table.keys.index_with { |id| table.require(id).permit(:value, :occur_dttm, :metric_id) }
+    end
+
+    # Update only rows owned by the current duser; find raises RecordNotFound
+    # (404) for ids that belong to someone else. Relation#update(ids, ...)
+    # would bypass the scope, so look the records up first.
+    def update_table_rows(rows)
+      DuserMetric.for_duser(current_duser.id).find(rows.keys).each do |dm|
+        dm.update(rows[dm.id.to_s])
+      end
     end
 
     # Never trust parameters from the scary internet, only allow the white list through.

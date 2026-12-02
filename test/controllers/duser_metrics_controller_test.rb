@@ -26,7 +26,7 @@ class DuserMetricsControllerTest < ActionDispatch::IntegrationTest
   end
 
   after(:all) do
-    Duser.destroy_all
+    TestSupport.clean_database!
     puts "Executed after(all) cleanup"
   end
 
@@ -53,15 +53,35 @@ class DuserMetricsControllerTest < ActionDispatch::IntegrationTest
     #
     # the ids in the returned duser_metrics should contain none of the ids from the unauthorized duser_metrics
     assert (assigns(:duser_metrics).map(&:id) - unauthrecs.map(&:id)) == assigns(:duser_metrics).map(&:id) 
-    assert DuserMetric.all.count == 6
+    assert_equal 6, DuserMetric.count
   end
 
  test "should should allow only numeric value for metric or event" do
    @duser_metric = FactoryBot.create(:duser_metric, duser_id: @duser.id, metric_id: @m.id)
-   @duser_metric = patch duser_metric_path(@duser_metric), params: { duser_metric: { value: 'imastring' }}
-   @duser_metric.save
-   assert_equal ["must be numeric"], @duser_metric.errors[:value]
+   original_value = @duser_metric.value
+   # The table form posts duser_metrics[<id>][value]; see shared/_duser_metric_tr
+   patch duser_metric_path(@duser_metric),
+         params: { duser_metrics: { @duser_metric.id.to_s => { value: 'imastring' } } }
+   # The non-numeric value must not be saved
+   assert_equal original_value, @duser_metric.reload.value
+   # and the model reports why
+   @duser_metric.value = 'imastring'
+   assert_not @duser_metric.valid?
+   assert_equal ["is not a number"], @duser_metric.errors[:value]
   end
+
+ test "should update a value from the table row form" do
+   dm = FactoryBot.create(:duser_metric, duser_id: @duser.id, metric_id: @m.id, value: 5)
+   patch duser_metric_path(dm), params: { duser_metrics: { dm.id.to_s => { value: 42 } } }, xhr: true
+   assert_equal 42, dm.reload.value
+ end
+
+ test "should not update another duser's value from the table row form" do
+   other = FactoryBot.create(:duser_metric, duser_id: @duser2.id, metric_id: @m_2.id, value: 5)
+   patch duser_metric_path(other), params: { duser_metrics: { other.id.to_s => { value: 42 } } }, xhr: true
+   assert_response :not_found
+   assert_equal 5, other.reload.value
+ end
 end
 =begin
 =end

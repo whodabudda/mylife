@@ -27,7 +27,7 @@ class MetricsControllerTest < ActionDispatch::IntegrationTest
   end
 
   after(:all) do
-    Duser.destroy_all
+    TestSupport.clean_database!
     puts "Executed after(all) cleanup"
   end
 
@@ -59,7 +59,7 @@ test "should get index of only the users own and system-owned metrics" do
     #
     # the ids in the returned metrics should contain none of the ids from the unauthorized metrics
     assert (assigns(:metrics).map(&:id) - unauthrecs.map(&:id)) == assigns(:metrics).map(&:id) 
-    assert Metric.all.count == 9
+    assert_equal 9, Metric.count
   end
 
     test "should only create/update metrics that belong to current_duser" do
@@ -70,7 +70,7 @@ test "should get index of only the users own and system-owned metrics" do
     #should not yet have an id
     assert @metric.id.nil?
     #duser_id should have been assigned to the current_duser.id in the controller 
-    assert_equal @metric.duser_id, @duser.id
+    assert_equal @duser.id, @metric.duser_id
     #use the factory to create a Metric with data, and replace the duser_id with the current_duser
     @u = FactoryBot.create(:unit, duser_id: @duser.id)
     assert_difference('Metric.count') do
@@ -126,13 +126,13 @@ test "should not allow a metric name to be changed to an existing metric name" d
     #duser metric that WILL be destroyed
     FactoryBot.create(:duser_metric, duser_id: @duser.id, metric_id: @m_2.id)
 
-    assert_equal DuserMetric.count, 3
-    assert_equal Metric.count, 2
+    assert_equal 3, DuserMetric.count
+    assert_equal 2, Metric.count
 
     #delete the metric. Should also delete duser_metric using this metric.
     @m_2.destroy
-    assert_equal DuserMetric.count, 2
-    assert_equal Metric.count, 1
+    assert_equal 2, DuserMetric.count
+    assert_equal 1, Metric.count
   end 
 end
 =begin

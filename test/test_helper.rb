@@ -9,7 +9,19 @@ module TestSupport
     Duser.find_by(id: Duser.system_user) ||
       FactoryBot.create(:duser, :with_specific_id, specific_id: Duser.system_user)
   end
+
+  # Records created in minitest-hooks before(:all) blocks live outside the
+  # per-test transactions, so they must be removed explicitly. Duser's
+  # dependent: :delete_all on metrics only removes join rows, which is why
+  # Duser.destroy_all alone left orphaned Metrics behind.
+  def self.clean_database!
+    [Review, DuserMetric, Metric, Unit, DuserRole, Duser].each(&:delete_all)
+  end
 end
+
+# The test database is scratch space; start every run from empty tables so
+# leftovers from an interrupted run can't skew record counts.
+TestSupport.clean_database!
 
 class ActiveSupport::TestCase
   # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
