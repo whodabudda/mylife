@@ -4,6 +4,7 @@ FactoryBot.define do
     email { Faker::Internet.email }
     password { Faker::Internet.password(min_length: 8) }
     username { Faker::Internet.username }
+    birthdate { Faker::Date.birthday(min_age: 18, max_age: 90) }
     #association :unit, factory: :unit
     # You can add associations here if needed
     # duser_roles { association(:duser_role) }

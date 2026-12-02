@@ -3,11 +3,11 @@ require 'test_helper'
 require 'minitest/hooks'
 
 class ActiveSupport::TestCase
-  extend MiniTest::Spec::DSL
+  extend Minitest::Spec::DSL
 end
 
 class ActionDispatch::IntegrationTest
-  extend MiniTest::Spec::DSL
+  extend Minitest::Spec::DSL
 end
 
 #Minitest.after_run { MetricsControllerTest.after_run }
