@@ -115,3 +115,6 @@ releases/
 
 # R plot images generated at runtime
 /app/assets/images/tmp/*
+
+# archived old .git directories - never commit (contained secrets)
+/git-archive
