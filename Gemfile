@@ -27,7 +27,6 @@ gem "puma", ">= 3.12.2"
 gem 'devise'
 #gem 'sassc-rails'
 gem 'dartsass-rails'
-gem 'rinruby', git: 'https://github.com/clbustos/rinruby' , branch: 'master'
 gem 'rserve-client'
 #todo install rserve-client from git as the rubysource version doesn't have Fixnum changes.  Right
 # now it is handled by a hack in config/initializers
