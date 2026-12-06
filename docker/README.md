@@ -1,0 +1,30 @@
+# mylife Docker test (development env)
+
+A test of running mylife in containers on the dev VM (10.0.0.72). It doesn't touch the app code, the host's `mylife_development` DB, or `bin/dev`.
+
+| Piece | Where it runs |
+|---|---|
+| Rails (development env, Puma) | `web` container, http://10.0.0.72:3100 |
+| Rserve (R + ggplot2 + lmtest) | `rserve` container, sharing web's network (Rails reaches it on `localhost:6311`) |
+| MySQL | the **host** MySQL, schema `mylife_docker_test` (a copy of `mylife_development`) |
+| Chart JPEGs | named volume `r_img`, mounted at `/rails/app/assets/images/tmp` in both containers |
+
+## Run
+From the mylife repo root:
+
+```bash
+docker/seed-db.sh                                  # (re)copy dev data into mylife_docker_test
+docker compose -f docker/compose.yml up -d --build
+docker compose -f docker/compose.yml logs -f web
+```
+
+The source is copied into the image, so after a code change run `up -d --build` again.
+
+## Remove everything
+
+```bash
+docker compose -f docker/compose.yml down -v --rmi local
+MYSQL_PWD=mylife mysql -umylife -h127.0.0.1 -e "DROP DATABASE mylife_docker_test"
+docker image rm rocker/r-ver:4.4 ruby:3.2.6-slim node:24-slim   # optional: base images
+git checkout master && git branch -D docker-dev-test
+```

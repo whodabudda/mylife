@@ -1,0 +1,30 @@
+# mylife Docker test (development env). Run from the mylife repo root:
+#   docker compose -f docker/compose.yml up -d --build
+name: mylife-docker-test
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "3100:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_URL: mysql2://mylife:mylife@host.docker.internal:3306/mylife_docker_test
+    volumes:
+      - r_img:/rails/app/assets/images/tmp
+
+  rserve:
+    build:
+      context: .
+      dockerfile: rserve.Dockerfile
+    network_mode: "service:web"
+    depends_on:
+      - web
+    volumes:
+      - r_img:/rails/app/assets/images/tmp
+
+volumes:
+  r_img:

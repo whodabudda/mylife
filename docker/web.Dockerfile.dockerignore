@@ -1,0 +1,17 @@
+.git
+.github
+.vscode
+.ruby-lsp
+node_modules
+log/*
+tmp/*
+bkup
+sandbox
+data
+dist
+vendor/bundle
+app/assets/builds/*
+!app/assets/builds/.keep
+app/assets/images/tmp
+.pry_history
+docker/.env
