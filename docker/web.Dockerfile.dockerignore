@@ -15,3 +15,5 @@ app/assets/builds/*
 app/assets/images/tmp
 .pry_history
 docker/.env
+docker/dexcom.dev.key
+docker/dexcom.env

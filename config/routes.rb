@@ -34,6 +34,10 @@ Rails.application.routes.draw do
   resources :units
   resources :metrics
   resources :reviews
+  # Settings > Devices: choose which device catalog metrics to track
+  get  'devices', to: 'devices#index', as: :devices
+  post 'devices/track', to: 'devices#track', as: :track_device_metric
+  post 'devices/untrack', to: 'devices#untrack', as: :untrack_device_metric
   #devise_for :dusers, contro
   #get ':controller/:action/:occur_dttm/:duser_id/:metric_id'
   #get "duser_metrics/:id" => "duser_metrics#show", :as => :duser_metrics

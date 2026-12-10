@@ -5,6 +5,8 @@ class Metric < ActiveRecord::Base
   has_many :dusers , :through => :duser_metrics
   belongs_to :unit
   belongs_to :duser
+  # Set when the metric tracks a device catalog metric (Settings > Devices).
+  belongs_to :catalog_metric, optional: true
   #validates :duser_id, :unit_id, presence: true, numericality: { only_integer: true,  greater_than: 0 }
   validates :series_type, presence: true ,inclusion: { in: %w(metric event)}
   scope :auth_to_view, ->(pduser_id) { where("duser_id in (?)",[pduser_id,Duser.system_user]).order(:duser_id, :name) }

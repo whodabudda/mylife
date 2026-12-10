@@ -5,6 +5,8 @@
 class CatalogMetric < ActiveRecord::Base
   belongs_to :measurement_type
   belongs_to :unit
+  # Users' metrics that track this one; unlinked (not deleted) if it goes.
+  has_many :metrics, dependent: :nullify
 
   validates :key, presence: true, uniqueness: { scope: :measurement_type_id },
                   format: { with: /\A[a-z][a-z0-9_]*\z/ }

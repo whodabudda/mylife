@@ -1,0 +1,65 @@
+<div class="container my-3">
+  <h1>Devices</h1>
+  <p class="text-muted">
+    Choose which measurements to track. Tracking creates one of your metrics; imports from any supported
+    device save into it. Stopping keeps the metric and its history.
+  </p>
+
+  <% @measurement_types.each do |type| %>
+    <% devices = type.devices.select(&:active) %>
+    <section id="type-<%= type.key %>" class="card mb-4">
+      <div class="card-header">
+        <h2 class="h5 mb-1"><%= type.name %></h2>
+        <div class="small text-muted"><%= type.description %>
+          · summarized <%= type.aggregation == "daily" ? "per day" : "per recording" %></div>
+      </div>
+      <div class="card-body">
+        <% if devices.any? %>
+          <p class="mb-2"><strong>From:</strong>
+            <% devices.each do |device| %>
+              <span class="me-3">
+                <%= device.name %><%= " (#{device.manufacturer})" if device.manufacturer.present? %>
+                · <%= device.import_method_label %>
+                <% if device.premium %><span class="badge bg-warning text-dark">Premium</span><% end %>
+                <% unless device.verified %><span class="badge bg-secondary">Unverified</span><% end %>
+              </span>
+            <% end %>
+          </p>
+        <% else %>
+          <p class="mb-2 text-muted">No supported device yet. These metrics can be tracked once one is added.</p>
+        <% end %>
+
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr><th>Metric</th><th>Unit</th><th>What it is</th><th>Your metric</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% type.catalog_metrics.each do |cm| %>
+              <% mine = @tracking.tracked[cm.id] %>
+              <tr>
+                <td>
+                  <%= cm.name %>
+                  <% if cm.experimental %><span class="badge bg-info text-dark">Experimental</span><% end %>
+                </td>
+                <td><%= cm.unit.displ_name %></td>
+                <td class="small"><%= cm.description %></td>
+                <td><%= mine ? mine.name : content_tag(:span, "Not tracked", class: "text-muted") %></td>
+                <td class="text-end">
+                  <% if mine %>
+                    <%= button_to "Stop tracking", untrack_device_metric_path,
+                          params: { catalog_metric_id: cm.id },
+                          class: "btn btn-sm btn-outline-secondary",
+                          data: { confirm: "Stop tracking #{cm.name}? Your metric and its history are kept." } %>
+                  <% elsif devices.any? %>
+                    <%= button_to "Track", track_device_metric_path,
+                          params: { catalog_metric_id: cm.id }, class: "btn btn-sm btn-primary" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+</div>
