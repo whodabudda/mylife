@@ -20,11 +20,31 @@ docker compose -f docker/compose.yml logs -f web
 
 The source is copied into the image, so after a code change run `up -d --build` again.
 
+Load or refresh the measurement catalog (safe to rerun):
+
+```bash
+docker compose -f docker/compose.yml exec web bin/rails catalog:seed
+```
+
+After a migration, copy the dumped schema out of the container:
+`docker compose -f docker/compose.yml cp web:/rails/db/schema.rb db/schema.rb`
+
+## Tests
+
+The test helper **empties its tables**, so always point tests at their own scratch schema, never at `mylife_docker_test`:
+
+```bash
+docker compose -f docker/compose.yml build web
+docker compose -f docker/compose.yml run --rm -e RAILS_ENV=test \
+  -e DATABASE_URL=mysql2://mylife:mylife@host.docker.internal:3306/mylife_docker_unittest \
+  web bin/rails test
+```
+
 ## Remove everything
 
 ```bash
 docker compose -f docker/compose.yml down -v --rmi local
-MYSQL_PWD=mylife mysql -umylife -h127.0.0.1 -e "DROP DATABASE mylife_docker_test"
+MYSQL_PWD=mylife mysql -umylife -h127.0.0.1 -e "DROP DATABASE mylife_docker_test; DROP DATABASE IF EXISTS mylife_docker_unittest"
 docker image rm rocker/r-ver:4.4 ruby:3.2.6-slim node:24-slim   # optional: base images
 git checkout master && git branch -D docker-dev-test
 ```

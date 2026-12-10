@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_120000) do
   create_table "active_storage_attachments", charset: "latin1", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,8 +39,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "device_metrics", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "device_id", null: false
+  create_table "catalog_metrics", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "measurement_type_id", null: false
     t.string "key", null: false
     t.string "name", null: false
     t.string "description"
@@ -50,10 +50,20 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["device_id", "key"], name: "index_device_metrics_on_device_id_and_key", unique: true
-    t.index ["device_id", "name"], name: "index_device_metrics_on_device_id_and_name", unique: true
-    t.index ["device_id"], name: "index_device_metrics_on_device_id"
-    t.index ["unit_id"], name: "index_device_metrics_on_unit_id"
+    t.index ["measurement_type_id", "key"], name: "index_catalog_metrics_on_measurement_type_id_and_key", unique: true
+    t.index ["measurement_type_id"], name: "index_catalog_metrics_on_measurement_type_id"
+    t.index ["name"], name: "index_catalog_metrics_on_name", unique: true
+    t.index ["unit_id"], name: "index_catalog_metrics_on_unit_id"
+  end
+
+  create_table "device_measurement_types", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "device_id", null: false
+    t.bigint "measurement_type_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["device_id", "measurement_type_id"], name: "index_device_measurement_types_unique", unique: true
+    t.index ["device_id"], name: "index_device_measurement_types_on_device_id"
+    t.index ["measurement_type_id"], name: "index_device_measurement_types_on_measurement_type_id"
   end
 
   create_table "devices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -62,6 +72,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
     t.string "manufacturer"
     t.string "import_method", null: false
     t.boolean "premium", default: false, null: false
+    t.boolean "verified", default: true, null: false
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -109,6 +120,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
     t.integer "sys_setup_complete", limit: 1, default: 0
     t.index ["email"], name: "index_dusers_on_email", unique: true
     t.index ["reset_password_token"], name: "index_dusers_on_reset_password_token", unique: true
+  end
+
+  create_table "measurement_types", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "aggregation", null: false
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_measurement_types_on_key", unique: true
   end
 
   create_table "metrics", charset: "latin1", force: :cascade do |t|
@@ -166,6 +187,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "device_metrics", "devices"
-  add_foreign_key "device_metrics", "units"
+  add_foreign_key "catalog_metrics", "measurement_types"
+  add_foreign_key "catalog_metrics", "units"
+  add_foreign_key "device_measurement_types", "devices"
+  add_foreign_key "device_measurement_types", "measurement_types"
 end

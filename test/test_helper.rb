@@ -15,7 +15,9 @@ module TestSupport
   # dependent: :delete_all on metrics only removes join rows, which is why
   # Duser.destroy_all alone left orphaned Metrics behind.
   def self.clean_database!
-    [Review, DuserMetric, Metric, Unit, DuserRole, Duser].each(&:delete_all)
+    # Catalog tables first: catalog_metrics reference units.
+    [DeviceMeasurementType, CatalogMetric, MeasurementType, Device,
+     Review, DuserMetric, Metric, Unit, DuserRole, Duser].each(&:delete_all)
   end
 end
 
