@@ -25,6 +25,7 @@ class DevicesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists measurement types, devices and metrics" do
+    Device.find_by!(key: "dexcom").update!(active: false)
     get devices_path
     assert_response :success
     assert_select "#type-ecg", text: /KardiaMobile 6L/
@@ -78,10 +79,17 @@ class DevicesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cannot track a metric whose measurement type has no device" do
+    Device.find_by!(key: "dexcom").update!(active: false)
     assert_no_difference -> { Metric.count } do
       post track_device_metric_path, params: { catalog_metric_id: @tir.id }
     end
     assert_match(/no supported device/, flash[:alert])
+  end
+
+  test "glucose metrics are trackable once a CGM device is active" do
+    assert_difference -> { Metric.where(duser_id: @duser.id).count }, 1 do
+      post track_device_metric_path, params: { catalog_metric_id: @tir.id }
+    end
   end
 
   test "stop tracking keeps the metric and its history and only affects this user" do

@@ -17,3 +17,4 @@ app/assets/images/tmp
 docker/.env
 docker/dexcom.dev.key
 docker/dexcom.env
+docker/app.env

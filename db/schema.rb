@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_10_130000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_140000) do
   create_table "active_storage_attachments", charset: "latin1", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,7 +39,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_130000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "catalog_metrics", charset: "latin1", force: :cascade do |t|
+  create_table "catalog_metrics", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "measurement_type_id", null: false
     t.string "key", null: false
     t.string "name", null: false
@@ -56,7 +56,23 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_130000) do
     t.index ["unit_id"], name: "index_catalog_metrics_on_unit_id"
   end
 
-  create_table "device_measurement_types", charset: "latin1", force: :cascade do |t|
+  create_table "device_connections", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "duser_id", null: false
+    t.bigint "device_id", null: false
+    t.string "environment", null: false
+    t.text "access_token"
+    t.text "refresh_token"
+    t.datetime "access_expires_at"
+    t.string "status", default: "connected", null: false
+    t.datetime "last_synced_at"
+    t.string "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["device_id"], name: "index_device_connections_on_device_id"
+    t.index ["duser_id", "device_id"], name: "index_device_connections_on_duser_id_and_device_id", unique: true
+  end
+
+  create_table "device_measurement_types", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "device_id", null: false
     t.bigint "measurement_type_id", null: false
     t.datetime "created_at", null: false
@@ -66,7 +82,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_130000) do
     t.index ["measurement_type_id"], name: "index_device_measurement_types_on_measurement_type_id"
   end
 
-  create_table "devices", charset: "latin1", force: :cascade do |t|
+  create_table "devices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
     t.string "manufacturer"
@@ -122,7 +138,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_130000) do
     t.index ["reset_password_token"], name: "index_dusers_on_reset_password_token", unique: true
   end
 
-  create_table "measurement_types", charset: "latin1", force: :cascade do |t|
+  create_table "measurement_types", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "key", null: false
     t.string "name", null: false
     t.string "aggregation", null: false
@@ -192,6 +208,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_130000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "catalog_metrics", "measurement_types"
   add_foreign_key "catalog_metrics", "units"
+  add_foreign_key "device_connections", "devices"
   add_foreign_key "device_measurement_types", "devices"
   add_foreign_key "device_measurement_types", "measurement_types"
   add_foreign_key "metrics", "catalog_metrics"

@@ -1,0 +1,52 @@
+<div class="container my-3">
+  <h1>Dexcom sync</h1>
+  <p><%= link_to "Back to Devices", devices_path(anchor: "type-glucose") %></p>
+
+  <div class="alert alert-info">
+    <strong>Preview only: nothing was saved.</strong>
+    Saving daily values into your metrics comes after decimal values (story 1.3) and
+    entry sources (story 1.4) are built.
+  </div>
+
+  <% if @result.reading_count.zero? %>
+    <p>Dexcom returned no glucose readings for this account.</p>
+  <% else %>
+    <p>
+      Dexcom has readings from <strong><%= @result.range_start.to_date %></strong>
+      to <strong><%= @result.range_end.to_date %></strong> (UTC).
+      Fetched <%= number_with_delimiter(@result.reading_count) %> readings since <%= @result.fetched_from.to_date %>.
+    </p>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th class="text-end">Readings</th>
+            <% @catalog.each do |cm| %>
+              <th class="text-end">
+                <%= cm.name %><br><span class="small text-muted"><%= cm.unit.displ_name %></span>
+                <% if @tracked[cm.id] %><br><span class="badge bg-success">tracked</span><% end %>
+              </th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @result.days.reverse_each do |day| %>
+            <tr class="<%= 'text-muted' if day.skipped? %>">
+              <td><%= day.date %></td>
+              <td class="text-end"><%= day.reading_count %></td>
+              <% if day.skipped? %>
+                <td colspan="<%= @catalog.size %>" class="small">Not summarized: <%= day.skipped_reason %></td>
+              <% else %>
+                <% @catalog.each do |cm| %>
+                  <td class="text-end"><%= day.metrics[cm.key] %></td>
+                <% end %>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

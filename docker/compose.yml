@@ -13,6 +13,15 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       DATABASE_URL: mysql2://mylife:mylife@host.docker.internal:3306/mylife_docker_test
+      DEXCOM_CLIENT_SECRET_FILE: /run/secrets/dexcom_client_secret
+    # Local, git-ignored settings; each is optional (see docker/README.md).
+    env_file:
+      - path: app.env          # encryption keys for stored device tokens
+        required: false
+      - path: dexcom.env       # Dexcom client id, redirect URI, sandbox/production
+        required: false
+    secrets:
+      - dexcom_client_secret   # mounted read-only at /run/secrets/dexcom_client_secret
     volumes:
       - r_img:/rails/app/assets/images/tmp
 
@@ -39,3 +48,7 @@ services:
 
 volumes:
   r_img:
+
+secrets:
+  dexcom_client_secret:
+    file: ./dexcom.dev.key     # git-ignored; holds only the Dexcom Client Secret

@@ -1,0 +1,26 @@
+<%# Connect / sync controls for a device whose data My Life pulls from the vendor's cloud. %>
+<% routes = { "dexcom" => { connect: dexcom_connect_path, sync: dexcom_sync_path, disconnect: dexcom_disconnect_path } }[device.key] %>
+<% if routes %>
+  <div class="border rounded p-2 mb-3 d-flex flex-wrap align-items-center gap-2">
+    <strong class="me-2"><%= device.name %>:</strong>
+    <% if connection.nil? %>
+      <span class="text-muted me-2">Not connected.</span>
+      <%= button_to "Connect #{device.manufacturer}", routes[:connect], class: "btn btn-sm btn-primary", form_class: "d-inline" %>
+      <span class="small text-muted">You'll sign in at <%= device.manufacturer %> and approve access, then come back here.</span>
+    <% elsif !connection.connected? %>
+      <span class="badge bg-danger">Needs reconnect</span>
+      <span class="small text-muted"><%= connection.last_error %></span>
+      <%= button_to "Reconnect", routes[:connect], class: "btn btn-sm btn-primary", form_class: "d-inline" %>
+    <% else %>
+      <span class="badge bg-success">Connected</span>
+      <% if connection.environment == "sandbox" %><span class="badge bg-secondary">Sandbox (test data)</span><% end %>
+      <span class="small text-muted">
+        <%= connection.last_synced_at ? "Last sync #{time_ago_in_words(connection.last_synced_at)} ago." : "Not synced yet." %>
+        <%= "Last error: #{connection.last_error}" if connection.last_error.present? %>
+      </span>
+      <%= button_to "Sync now", routes[:sync], class: "btn btn-sm btn-outline-primary", form_class: "d-inline" %>
+      <%= button_to "Disconnect", routes[:disconnect], class: "btn btn-sm btn-outline-secondary", form_class: "d-inline",
+            data: { confirm: "Disconnect #{device.manufacturer}? My Life forgets its access; your metrics are kept." } %>
+    <% end %>
+  </div>
+<% end %>

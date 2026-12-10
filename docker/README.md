@@ -29,6 +29,17 @@ docker compose -f docker/compose.yml exec web bin/rails catalog:seed
 After a migration, copy the dumped schema out of the container:
 `docker compose -f docker/compose.yml cp web:/rails/db/schema.rb db/schema.rb`
 
+## Local secret files (git- and Docker-ignored)
+
+| File | Holds | Needed for |
+|---|---|---|
+| `docker/app.env` | `ACTIVE_RECORD_ENCRYPTION_*` keys (`openssl rand -hex 32` each) | stored device tokens; losing it means users reconnect |
+| `docker/dexcom.env` | `DEXCOM_CLIENT_ID`, `DEXCOM_REDIRECT_URI`, `DEXCOM_ENV=sandbox` | the Dexcom connection |
+| `docker/dexcom.dev.key` | the Dexcom Client Secret only, mounted at `/run/secrets/dexcom_client_secret` | the Dexcom connection |
+
+The two `.env` files are optional. Compose refuses to start without `dexcom.dev.key` (secrets can't be optional), so
+create an empty one if you don't use Dexcom: `install -m 600 /dev/null docker/dexcom.dev.key`.
+
 ## Tests
 
 The test helper **empties its tables**, so always point tests at their own scratch schema, never at `mylife_docker_test`:

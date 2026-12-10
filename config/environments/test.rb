@@ -57,4 +57,9 @@ Rails.application.configure do
 
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
+
+  # Fixed, non-secret keys so encrypted columns work in tests.
+  config.active_record.encryption.primary_key = "test-primary-key-not-secret-000000"
+  config.active_record.encryption.deterministic_key = "test-deterministic-key-not-secret-0"
+  config.active_record.encryption.key_derivation_salt = "test-key-derivation-salt-not-secret"
 end

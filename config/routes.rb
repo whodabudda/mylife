@@ -38,6 +38,11 @@ Rails.application.routes.draw do
   get  'devices', to: 'devices#index', as: :devices
   post 'devices/track', to: 'devices#track', as: :track_device_metric
   post 'devices/untrack', to: 'devices#untrack', as: :untrack_device_metric
+  # Dexcom: My Life is the OAuth client; the callback URL is registered at Dexcom
+  post 'oauth/dexcom/connect',    to: 'dexcom#connect',    as: :dexcom_connect
+  get  'oauth/dexcom/callback',   to: 'dexcom#callback',   as: :dexcom_callback
+  post 'oauth/dexcom/sync',       to: 'dexcom#sync',       as: :dexcom_sync
+  post 'oauth/dexcom/disconnect', to: 'dexcom#disconnect', as: :dexcom_disconnect
   #devise_for :dusers, contro
   #get ':controller/:action/:occur_dttm/:duser_id/:metric_id'
   #get "duser_metrics/:id" => "duser_metrics#show", :as => :duser_metrics

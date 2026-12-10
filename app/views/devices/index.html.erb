@@ -25,6 +25,9 @@
               </span>
             <% end %>
           </p>
+          <% devices.select { |d| d.import_method == "vendor_oauth" }.each do |device| %>
+            <%= render "connection", device: device, connection: @connections[device.id] %>
+          <% end %>
         <% else %>
           <p class="mb-2 text-muted">No supported device yet. These metrics can be tracked once one is added.</p>
         <% end %>

@@ -7,6 +7,7 @@ class DevicesController < ApplicationController
   def index
     @measurement_types = MeasurementType.includes(:devices, catalog_metrics: :unit).order(:name)
     @tracking = CatalogTracking.new(current_duser)
+    @connections = DeviceConnection.where(duser_id: current_duser.id).index_by(&:device_id)
   end
 
   def track
