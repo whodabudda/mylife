@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_01_05_195521) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_09_120000) do
   create_table "active_storage_attachments", charset: "latin1", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,35 @@ ActiveRecord::Schema[7.0].define(version: 2026_01_05_195521) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "device_metrics", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "device_id", null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.bigint "unit_id", null: false
+    t.string "series_type", limit: 45, default: "metric", null: false
+    t.boolean "experimental", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["device_id", "key"], name: "index_device_metrics_on_device_id_and_key", unique: true
+    t.index ["device_id", "name"], name: "index_device_metrics_on_device_id_and_name", unique: true
+    t.index ["device_id"], name: "index_device_metrics_on_device_id"
+    t.index ["unit_id"], name: "index_device_metrics_on_unit_id"
+  end
+
+  create_table "devices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "manufacturer"
+    t.string "import_method", null: false
+    t.boolean "premium", default: false, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_devices_on_key", unique: true
   end
 
   create_table "duser_metrics", charset: "latin1", force: :cascade do |t|
@@ -137,4 +166,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_01_05_195521) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "device_metrics", "devices"
+  add_foreign_key "device_metrics", "units"
 end

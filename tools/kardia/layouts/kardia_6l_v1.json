@@ -1,0 +1,43 @@
+{
+  "id": "kardia_6l_v1",
+  "description": "Kardia 6L PDF export (Skia/PDF), seen 2026-12. Page 1 summary; pages 2-5 hold 8 s each of 6 leads as vector polylines.",
+  "trace_page": {
+    "block_start": "/G19 gs",
+    "block_end": "/G3 gs",
+    "blocks_per_page": 6
+  },
+  "leads": [
+    "I",
+    "II",
+    "III",
+    "aVR",
+    "aVL",
+    "aVF"
+  ],
+  "sampling_rate_hz": 300,
+  "x_step_pt": 0.236221,
+  "pt_per_mv": 28.346457,
+  "y_flipped": true,
+  "header_page": 2,
+  "header_patterns": {
+    "Recorded": "Recorded:\\s+\\w+,\\s+(?P<value>\\w{3} \\d{2}, \\d{4}, \\d{2}:\\d{2})",
+    "Duration": "Duration:\\s+(?P<value>\\d+)s",
+    "Heart Rate": "Heart Rate:\\s+(?P<value>\\d+)\\s*BPM",
+    "Kardia Determination": "Kardia Determination\\s+(?P<value>[A-Za-z][A-Za-z ,()-]+?)\\s*$",
+    "Scale": "Scale:\\s+(?P<value>\\d+mm/s,\\s*\\d+mm/mV)"
+  },
+  "recorded_format": "%b %d, %Y, %H:%M",
+  "aliases": {
+    "Recorded": "recorded_at",
+    "Duration": "duration_s",
+    "Heart Rate": "reported_heart_rate_bpm",
+    "Kardia Determination": "determination",
+    "Scale": "scale"
+  },
+  "redact_line_patterns": [
+    "Patient:",
+    "Prepared for",
+    "Date Of Birth",
+    "\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b"
+  ]
+}

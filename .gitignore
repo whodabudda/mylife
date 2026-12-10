@@ -118,3 +118,6 @@ releases/
 
 # archived old .git directories - never commit (contained secrets)
 /git-archive
+
+# Python bytecode
+__pycache__/

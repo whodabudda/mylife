@@ -147,3 +147,7 @@ MCP builds on OAuth 2.1:
 - The `/mcp` controller inherits from `ActionController::API`, reads the bearer token, looks up its hash, checks expiry and audience, sets `current_duser`. No session, no cookies, no CSRF.
 
 **Caveat:** if `/mcp` ever accepted the Devise session cookie as a fallback, CSRF would matter again. Keep `/mcp` token-only.
+
+---
+
+**See also:** [mcp_server.md](mcp_server.md) — end-to-end walkthrough of the MCP server: permissions, credential use, tool descriptions, and failure handling.

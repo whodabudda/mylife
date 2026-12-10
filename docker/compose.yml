@@ -26,5 +26,16 @@ services:
     volumes:
       - r_img:/rails/app/assets/images/tmp
 
+  # Kardia EKG PDF extractor; never started by `up` (profile "tools").
+  ecg:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: ecg.Dockerfile
+    network_mode: none
+    volumes:
+      - ../tools/kardia:/app:ro
+      - ${KARDIA_DATA_DIR:-../../health-private}:/data:ro
+
 volumes:
   r_img:

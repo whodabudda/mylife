@@ -55,6 +55,7 @@ end
 ## 4. Adding entries through an AI assistant
 
 **A. MCP server (highest value)**
+- Full walkthrough: [mcp_server.md](mcp_server.md).
 - Tools: `list_metrics()`, `log_entry(metric, value, when)`, `get_history(metric, from, to)`.
 - Remote MCP endpoint (Streamable HTTP + OAuth). Host inside Rails with the official `mcp` Ruby gem, or as a small separate service calling `/api/v1`.
 - Lets assistants both log data *and* answer questions ("how has my sleep trended since I started magnesium?").
