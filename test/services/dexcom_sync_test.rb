@@ -96,4 +96,50 @@ class DexcomSyncTest < ActiveSupport::TestCase
     refute_includes raw, "old-refresh"
     assert_equal "old-refresh", @connection.reload.refresh_token
   end
+
+  # Tracks glucose catalog metrics for the connection's user.
+  def track(*keys)
+    tracking = CatalogTracking.new(@connection.duser)
+    keys.map { |k| tracking.track!(CatalogMetric.find_by_full_key("glucose.#{k}")) }
+  end
+
+  test "saves each complete day into the tracked glucose metrics only" do
+    tir, mean = track("tir_pct", "mean_mgdl")
+    records = records_for(Date.new(2026, 3, 1), 120) + records_for(Date.new(2026, 3, 2), 200)
+    result = Dexcom::Sync.new(@connection, client: FakeClient.new(records)).call
+
+    assert_equal 4, result.import.saved        # 2 days x 2 tracked metrics
+    assert_equal 2, result.import.days
+    assert_includes result.import.untracked_keys, "cv_pct"
+    entries = DuserMetric.where(duser_id: @connection.duser_id, source: "dexcom")
+    assert_equal 4, entries.count
+    assert_equal [100.0, 0.0], [tir, tir].zip(%w(2026-03-01 2026-03-02)).map { |m, d|
+      entries.find_by!(metric_id: m.id, external_id: d).value.to_f }
+    day1 = entries.find_by!(metric_id: mean.id, external_id: "2026-03-01")
+    assert_equal 120, day1.value
+    assert_equal Time.utc(2026, 3, 1, 12), day1.occur_dttm
+  end
+
+  test "syncing again updates the same days instead of adding entries" do
+    track("mean_mgdl")
+    Dexcom::Sync.new(@connection, client: FakeClient.new(records_for(Date.new(2026, 3, 1), 120))).call
+    Dexcom::Sync.new(@connection, client: FakeClient.new(records_for(Date.new(2026, 3, 1), 130))).call
+    entries = DuserMetric.where(duser_id: @connection.duser_id, source: "dexcom")
+    assert_equal 1, entries.count
+    assert_equal 130, entries.first.value
+  end
+
+  test "partial days are not saved" do
+    track("mean_mgdl")
+    partial = records_for(Date.new(2026, 3, 1), 120).first(100)   # 35% wear
+    result = Dexcom::Sync.new(@connection, client: FakeClient.new(partial)).call
+    assert_equal 0, result.import.saved
+    assert_equal 0, DuserMetric.where(source: "dexcom").count
+  end
+
+  test "nothing is saved when no glucose metric is tracked" do
+    result = Dexcom::Sync.new(@connection, client: FakeClient.new(records_for(Date.new(2026, 3, 1), 120))).call
+    assert_equal 0, result.import.saved
+    assert_equal 9, result.import.untracked_keys.size
+  end
 end

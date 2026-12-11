@@ -2,11 +2,26 @@
   <h1>Dexcom sync</h1>
   <p><%= link_to "Back to Devices", devices_path(anchor: "type-glucose") %></p>
 
-  <div class="alert alert-info">
-    <strong>Preview only: nothing was saved.</strong>
-    Saving daily values into your metrics comes after decimal values (story 1.3) and
-    entry sources (story 1.4) are built.
-  </div>
+  <% import = @result.import %>
+  <% if import && import.saved.positive? %>
+    <div class="alert alert-success">
+      <strong>Saved <%= pluralize(import.saved, "value") %> for <%= pluralize(import.days, "day") %></strong>
+      into your tracked glucose metrics. Syncing again updates these days instead of adding new entries.
+    </div>
+  <% elsif @tracked.values.none? { |m| m.catalog_metric&.measurement_type&.key == "glucose" } %>
+    <div class="alert alert-warning">
+      <strong>Nothing was saved:</strong> you don't track any glucose metrics yet.
+      Choose them on <%= link_to "Devices", devices_path(anchor: "type-glucose") %>, then sync again.
+    </div>
+  <% else %>
+    <div class="alert alert-info">No complete days to save in this sync.</div>
+  <% end %>
+  <% if import && import.untracked_keys.any? && import.saved.positive? %>
+    <p class="small text-muted">
+      Columns without a "tracked" badge are shown here but not saved. Track them on
+      <%= link_to "Devices", devices_path(anchor: "type-glucose") %> to save them from the next sync.
+    </p>
+  <% end %>
 
   <% if @result.reading_count.zero? %>
     <p>Dexcom returned no glucose readings for this account.</p>
@@ -37,7 +52,7 @@
               <td><%= day.date %></td>
               <td class="text-end"><%= day.reading_count %></td>
               <% if day.skipped? %>
-                <td colspan="<%= @catalog.size %>" class="small">Not summarized: <%= day.skipped_reason %></td>
+                <td colspan="<%= @catalog.size %>" class="small">Not summarized or saved: <%= day.skipped_reason %></td>
               <% else %>
                 <% @catalog.each do |cm| %>
                   <td class="text-end"><%= day.metrics[cm.key] %></td>

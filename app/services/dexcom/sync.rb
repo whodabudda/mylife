@@ -3,11 +3,12 @@ module Dexcom
   # Dexcom keeps the raw history, so each run fetches the trailing days again
   # and recomputes them; nothing raw is stored in My Life.
   #
-  # For now the result is returned for display only. Saving daily values into
-  # duser_metrics waits for stories 1.3 (decimal values) and 1.4 (source and
-  # external_id, so re-syncing a day updates it).
+  # Daily values are saved into the glucose metrics the user tracks, with
+  # source "dexcom" and the date as external_id, so re-syncing a day updates
+  # it (CatalogImport, DuserMetric.upsert_from_source!).
   class Sync
-    Result = Struct.new(:range_start, :range_end, :fetched_from, :reading_count, :days, keyword_init: true)
+    Result = Struct.new(:range_start, :range_end, :fetched_from, :reading_count, :days, :import,
+                        keyword_init: true)
 
     DEFAULT_DAYS = 14
 
@@ -22,7 +23,7 @@ module Dexcom
       egvs_range = range["egvs"]
       if egvs_range.nil?
         @connection.update!(last_synced_at: Time.current, last_error: nil)
-        return Result.new(reading_count: 0, days: [])
+        return Result.new(reading_count: 0, days: [], import: importer.save_days([]))
       end
 
       # dataRange times carry no offset; systemTime is UTC.
@@ -34,13 +35,19 @@ module Dexcom
 
       records = with_token { |token| @client.egvs(token, from, to) }
       readings = records.map { |r| reading(r) }.compact
+      days = Glucose::DailySummary.new(readings).days
+      import = importer.save_days(days)
       @connection.update!(last_synced_at: Time.current, last_error: nil)
 
       Result.new(range_start: range_start, range_end: range_end, fetched_from: from,
-                 reading_count: readings.size, days: Glucose::DailySummary.new(readings).days)
+                 reading_count: readings.size, days: days, import: import)
     end
 
     private
+
+    def importer
+      @importer ||= CatalogImport.new(duser: @connection.duser, measurement_type_key: "glucose", source: "dexcom")
+    end
 
     # Runs the block with a fresh access token; on a rejected token, forces a
     # refresh and retries once. A rejected refresh marks the connection.

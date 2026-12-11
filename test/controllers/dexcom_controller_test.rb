@@ -107,7 +107,7 @@ class DexcomControllerTest < ActionDispatch::IntegrationTest
     sync.expect(:call, result)
     Dexcom::Sync.stub(:new, ->(*_args, **_kw) { sync }) { post dexcom_sync_path }
     assert_response :success
-    assert_match(/Preview only: nothing was saved/, response.body)
+    assert_match(/Nothing was saved/, response.body)   # no glucose metrics tracked
 
     post dexcom_disconnect_path
     assert_not DeviceConnection.exists?(duser_id: @duser.id)
