@@ -72,15 +72,15 @@
                              for m_id in metric_ids 
                              %>  
                             <li>
-                              <%= link_to Metric.find(m_id).name,  { id: m_id, remote: true, controller:"duser_metrics" , action: "filter_table_rows" } , {class: "list-group-item border-0 checkmark toggle_metric", id: "toggle_metric_" + m_id.to_s } %>
+                              <%= link_to Metric.find(m_id).name, "#", class: "list-group-item border-0 checkmark toggle_metric", id: "toggle_metric_#{m_id}", data: { table_filter: m_id } %>
                               </li>
                             <%end%>
                             <li>
-                              <a class="list-group-item border-0 checkmark toggle_metric" id="toggle_metric_0" data-remote="true" href="/duser_metrics/filter_table_rows?id=0">Show All</a>
+                              <a class="list-group-item border-0 checkmark toggle_metric" id="toggle_metric_0" data-table-filter="0" href="#">Show All</a>
                               </li>
                             <li>
                             <li>
-                              <a class="list-group-item border-0 checkmark toggle_metric" id="toggle_metric_-1" data-remote="true" href="/duser_metrics/filter_table_rows?id=-1">Hide All</a>
+                              <a class="list-group-item border-0 checkmark toggle_metric" id="toggle_metric_-1" data-table-filter="-1" href="#">Hide All</a>
                               </li>
                             <li>
                           </ul>

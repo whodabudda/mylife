@@ -17,7 +17,6 @@ Rails.application.routes.draw do
 
   get 'user_session/refresh'
   get 'duser_metrics/show_unit_display'
-  get 'duser_metrics/filter_table_rows'
   post 'user_session/home', to: 'user_session#changes'
   post 'duser_metrics/create', to: 'duser_metrics#create'
   post 'duser_metrics/edit', to: 'duser_metrics#edit'

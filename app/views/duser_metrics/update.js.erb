@@ -1,24 +1,49 @@
 <% require_dependency('h_s_series') %>
+<% if @from_modal && @duser_metric.errors.any? %>
+  // Edit modal: show what was wrong and keep the modal open.
+  var errorsHtml = "<ul>";
+  <% @duser_metric.errors.full_messages.each do |message| %>
+    errorsHtml += "<li><%= j message %></li>";
+  <% end %>
+  errorsHtml += "</ul>";
+  $('#modal-error-messages-container').html(errorsHtml);
+<% else %>
   console.log("updating point")
 
   <% @hss = HSSeries.new(Metric.find(@duser_metric.metric_id),@duser_metric.duser_id)
      @pointStr = @hss.formatPoint(@duser_metric)
   %>
-  <% Rails.logger.info ( "In update.js.erb with new point value of: #{@pointStr}" )%> 
+  <% Rails.logger.info ( "In update.js.erb with new point value of: #{@pointStr}" )%>
 
   //
   //If the update is just for the occur_dttm or the value, can obtain the point by its duser_metric.id.
   //However, if the Metric name has been changed (for example from Pulse to BP), then the point must be
-  //removed from its existing series, and added to the series it was changed into.  We put the name of 
+  //removed from its existing series, and added to the series it was changed into.  We put the name of
   //the series in both the highcharts series ID and NAME. Either one should return a unique series.
   //
+  var newPoint = JSON.parse('<%= j raw(@pointStr.to_json) %>');
+  var thePoint = (typeof chart1 !== 'undefined') ? chart1.get(<%= @duser_metric.id %>) : null;
+  <% if @from_modal && @old_metric && @old_metric.id != @duser_metric.metric_id %>
+    // The entry moved to another metric: move its point to that series.
+    if (thePoint) { thePoint.remove(); }
+    var newSeries = (typeof chart1 !== 'undefined') ? chart1.get('<%= j @duser_metric.metric.name %>') : null;
+    if (newSeries) { newSeries.addPoint(newPoint); }
+  <% else %>
+    console.log("found point: " + thePoint)
+    if (thePoint) {
+      thePoint.update(newPoint)
+    }
+  <% end %>
 
-  //this is the point for the old series
-  var thePoint = chart1.get(<%=@duser_metric.id%>);
-  console.log("found point: " + thePoint)
-  console.log("updating point: " + '<%= raw  @pointStr.to_json %>')
-  if (thePoint) {
-    thePoint.update(JSON.parse('<%=raw @pointStr.to_json%>'))
-  }
-
-
+  <% if @from_modal %>
+    // Edit modal: close it and redraw the entry's table row.
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('exampleModal')).hide()
+    $("#tr_clone_<%= @duser_metric.id %>").replaceWith("<%= j render(partial: 'shared/duser_metric_tr', formats: [:html], locals: { duser_metric: @duser_metric }) %>");
+    $("#tr_clone_<%= @duser_metric.id %> td .default_datetimepicker").datetimepicker({
+      format: 'Y-m-d H:i:s O',
+      lazyInit: true,
+      step: 1,
+      validateOnBlur: false
+    });
+  <% end %>
+<% end %>

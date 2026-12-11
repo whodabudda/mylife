@@ -24,7 +24,7 @@
   </div>
   <div class="mb-3">
     <%= f.label :value , class:"control-label" %><br>
-    <%= f.number_field :value , class:"form-control" %>
+    <%= f.number_field :value , step: "any", min: 0, class:"form-control" %>
     <%= f.label :value, value: @duser_metric.unit_name, class:"control-label", id: "modal_units_label" %><br>
   </div>
   <div class="mb-3">

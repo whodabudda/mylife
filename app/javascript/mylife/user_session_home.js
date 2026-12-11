@@ -77,3 +77,39 @@ window.showModal = function(id) {
     });
 
 */
+/*
+  Home page table filter (the "Filter Metrics" list under the table).
+  Runs entirely in the browser: each link carries data-table-filter with a
+  metric id, 0 for "Show All" or -1 for "Hide All". A link with the
+  "checkmark" class means that metric's rows are shown. This replaced an Ajax
+  call to duser_metrics/filter_table_rows that only ran the same logic.
+*/
+document.addEventListener("click", function (event) {
+  var link = event.target.closest("a[data-table-filter]");
+  if (!link) { return; }
+  event.preventDefault();
+
+  var metricId = parseInt(link.dataset.tableFilter, 10);
+  var showAll = metricId === 0;
+  var hideAll = metricId === -1;
+  var filterLinks = document.querySelectorAll("a[data-table-filter]");
+
+  if (showAll) {
+    filterLinks.forEach(function (a) { a.classList.add("checkmark"); });
+  } else if (hideAll) {
+    filterLinks.forEach(function (a) { a.classList.remove("checkmark"); });
+  } else {
+    link.classList.toggle("checkmark");
+  }
+  var shown = link.classList.contains("checkmark");
+
+  // Each table row's metric is the selected option of its metric dropdown.
+  document.querySelectorAll("tr.tr_clone").forEach(function (row) {
+    if (showAll) { row.style.display = "table-row"; return; }
+    if (hideAll) { row.style.display = "none"; return; }
+    var option = row.querySelector("option:checked");
+    if (option && parseInt(option.value, 10) === metricId) {
+      row.style.display = shown ? "table-row" : "none";
+    }
+  });
+});

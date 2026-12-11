@@ -34,19 +34,6 @@ class DuserMetricsController < ApplicationController
   def chart
 
   end
-  def filter_table_rows
-    Rails.logger.info "Params: #{params}"
-    #Rails.logger.info "filter_table_rows: #{params[:metric]}"
-    #Rails.logger.info "filter_table_rows: #{params[:metric][:id]}"
-    @m_id = 0
-    #if  ! params[:metric][:id].empty? 
-    #  @m_id =  params[:metric][:id].to_i 
-    #end
-    if  ! params[:id].empty? 
-      @m_id =  params[:id].to_i 
-    end
-    respond_with @metric 
-  end
   def show_unit_display
     Rails.logger.info "Params: #{params}"
     Rails.logger.info "show_unit_info: #{params[:duser_metrics]}"
@@ -121,7 +108,12 @@ class DuserMetricsController < ApplicationController
 
   # PATCH/PUT /duser_metrics/1
   # PATCH/PUT /duser_metrics/1.json
+  # Two callers share PATCH /duser_metrics/:id:
+  # - the table row editor sends duser_metrics[<id>][field] (one or more rows)
+  # - the edit modal sends duser_metric[field] for the entry in the URL
   def update
+    return update_from_modal unless params.key?(:duser_metrics)
+
     rows = duser_metrics_table_params
     if @duser_metric = update_table_rows(rows)
       Rails.logger.info "Params id: #{params['id']}"
@@ -129,7 +121,6 @@ class DuserMetricsController < ApplicationController
       Rails.logger.info "After Update: #{@duser_metric}"
     else
       Rails.logger.info "Update Failed: #{@duser_metric}"
-   # @duser_metric.update(duser_metric_params)
     end
     respond_with @duser_metric
   end
@@ -184,6 +175,24 @@ class DuserMetricsController < ApplicationController
       DuserMetric.for_duser(current_duser.id).find(rows.keys).each do |dm|
         dm.update(rows[dm.id.to_s])
       end
+    end
+
+    # Edit modal: only the signed-in user's own entry (404 otherwise), and only
+    # a metric they may use (their own or a system metric). Renders
+    # update.js.erb, which shows errors in the modal or closes it and updates
+    # the table row and chart point.
+    def update_from_modal
+      @from_modal = true
+      @duser_metric = DuserMetric.for_duser(current_duser.id).find(params[:id])
+      @old_metric = @duser_metric.metric
+      attrs = params.require(:duser_metric).permit(:value, :occur_dttm, :metric_id)
+      if attrs[:metric_id].present? &&
+         !Metric.where(id: attrs[:metric_id], duser_id: [current_duser.id, Duser.system_user]).exists?
+        @duser_metric.errors.add(:metric_id, "is not one of your metrics")
+      else
+        @duser_metric.update(attrs)
+      end
+      render :update, formats: [:js]
     end
 
     # Never trust parameters from the scary internet, only allow the white list through.

@@ -239,11 +239,13 @@ MYTAG
 
  	Rails.logger.info("#{self.class.name}:#{__method__} -- outliers: #{cuts} were removed for #{typ}") unless cuts.nil?
 
-	#cuts could be nil, so make sure we return an empty array even if empty
+	#cuts could be nil or, for a single outlier, a bare number; R also returns
+	#whole numbers as Floats (90.0). Return an array of values normalized like
+	#DuserMetric#value (90, 182.4) so `values - cuts` and include? match.
 	if cuts.nil?
 		return []
 	else
- 		return cuts.class == Integer ? [cuts] : cuts
+ 		return Array(cuts).map { |c| DuserMetric.normalize_value(c) }
  	end
  end
 

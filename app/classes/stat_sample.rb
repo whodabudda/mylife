@@ -82,7 +82,8 @@ class StatSample
  #full ActiveRelation dataset using params from review record
  	@dataset = DuserMetric.joins(:metric).for_duser(@review.duser_id).for_series([@review.metric_id, @review.event_id]).where("occur_dttm between ? and ?", @review.start_dt , @review.end_dt ).order(occur_dttm: :asc).select(:id,:occur_dttm,:metric_id,:value,:name)
  #view of dataset as an Array that will work for most statistical tests
- 	@ds = @dataset.pluck(:metric_id,:value,:occur_dttm).map { |s| [s[0], s[1], s[2].strftime("%Y-%m-%d %H:%M")]}
+ 	# pluck bypasses DuserMetric#value, so normalize here (BigDecimal -> Integer/Float for R)
+ 	@ds = @dataset.pluck(:metric_id,:value,:occur_dttm).map { |s| [s[0], DuserMetric.normalize_value(s[1]), s[2].strftime("%Y-%m-%d %H:%M")]}
  	get_meta
   @x_values = get_x_values
   @y_values = get_y_values

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_10_140000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_150000) do
   create_table "active_storage_attachments", charset: "latin1", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -96,7 +96,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_140000) do
   end
 
   create_table "duser_metrics", charset: "latin1", force: :cascade do |t|
-    t.integer "value", null: false
+    t.decimal "value", precision: 10, scale: 3, null: false
     t.datetime "occur_dttm", precision: nil, null: false
     t.bigint "duser_id", null: false
     t.bigint "metric_id", null: false

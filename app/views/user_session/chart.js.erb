@@ -90,60 +90,6 @@ $(function () {
 //            width: 30
            },
         },
-        series: {
-          events: {
-           legendItemClick(e) {
-             e.preventDefault();
-             console.log("Plotoptions evt: ", e);
-             //
-             //Almost all the data for the legend item selected will be in the event attribute
-             //named <event>.target.userOptions
-             //
-             let metric_name = e.target.userOptions.name
-             console.log("Plotoptions series name: ", metric_name);
-             //alert("chart plotOptions")
-             let chart = this.chart;
-             //console.log("event this: ", this);
-             //console.log("event chart: ", chart);
-
-             //
-             //TODO - probably don't really have to loop through the series since we have the name
-             //of the one that was actually clicked, but it evolved this way
-             //and its working.  May refactor later.
-             //
-             chart.series.forEach(s => {
-                 console.log("event series: ", s);
-                 if (s.name == metric_name) {
-                    data = { name: s.name}
-                    //csrfToken = document.querySelector("[name='csrf-token']")
-                    csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content");
-                    fetch("toggle_metric_visible", {
-                        method: 'POST',
-                        headers:  {
-                          "X-CSRF-Token": csrfToken,
-                          "Content-Type": "application/json",
-                          "Accept": "application/json"
-                        },
-                        body: JSON.stringify(data)
-                      });
-                    //
-                    //capturing the event can stop Highcharts internal processing of the event. Therefore,
-                    //explicitly toggle the series display.
-                    //
-                    if (s.visible) {
-                        s.hide();
-                    }
-                    else {
-                        s.show();
-                    }
-                     // s.hide();
-                     // } else {
-                     // s.show();
-                 }
-             })
-           }
-         }  //events
-        },  //series
         }, //plotoptions
 
         chart: {
@@ -341,7 +287,22 @@ $(function () {
 
         
       	legend: {
-        	enabled: true
+        	enabled: true,
+        	// Highcharts 12 toggles the series itself on a legend click (the old
+        	// series.events.legendItemClick fires too late to prevent that), so
+        	// only save the user's preference here and let the default toggle run.
+        	events: {
+        	  itemClick: function (e) {
+        	    var series = e.legendItem;
+        	    if (!series || !series.name) { return; }
+        	    var csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content");
+        	    fetch("/user_session/toggle_metric_visible", {
+        	      method: "POST",
+        	      headers: { "X-CSRF-Token": csrfToken, "Content-Type": "application/json", "Accept": "application/json" },
+        	      body: JSON.stringify({ name: series.name })
+        	    });
+        	  }
+        	}
       	},
 //		dataGrouping: {	
 //          approximation: function (groupData) {

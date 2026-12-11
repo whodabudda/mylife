@@ -21,7 +21,7 @@
     </td>
    <td>
     <%#= f.number_field :value ,data: {remote: true, method: :patch,url: duser_metric_path(id: duser_metric.id, value: duser_metric.value)} %> 
-    <%= f.number_field :value ,data: {remote: true, method: :patch,url: duser_metric_path(duser_metric)} %> 
+    <%= f.number_field :value , step: "any", min: 0,data: {remote: true, method: :patch,url: duser_metric_path(duser_metric)} %> 
    </td>
 
    <%= render partial: "shared/metric_unit_display", locals: {duser_metric: duser_metric} %> 
