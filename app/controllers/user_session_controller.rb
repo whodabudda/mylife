@@ -142,7 +142,7 @@ end
   def create
     Rails.logger.info "Params: #{params}"
     if params.has_key?(:clone_id)
-     @duser_metric = DuserMetric.find(params[:clone_id]).dup
+     @duser_metric = DuserMetric.find(params[:clone_id]).dup_as_manual
     else
      @duser_metric = DuserMetric.new(user_session_params)
      @duser_metric.duser_id = current_duser.id

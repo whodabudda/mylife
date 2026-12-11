@@ -15,7 +15,7 @@ Only you mark a story `done`.
 | 1.1 | [Scope record lookups to the signed-in user](1.1-scope-records-to-user.md) | draft | — |
 | 1.2 | [Remove the unused `users` table and code](1.2-remove-legacy-users.md) | draft | — |
 | 1.3 | [Decimal `duser_metrics.value`](1.3-decimal-value.md) | built | — |
-| 1.4 | [Record entry `source` and `external_id`](1.4-entry-source.md) | draft | 1.3 (both migrate `duser_metrics`; avoid parallel migrations) |
+| 1.4 | [Record entry `source` and `external_id`](1.4-entry-source.md) | built | 1.3 (both migrate `duser_metrics`; avoid parallel migrations) |
 | 1.5 | [Tidy `config/routes.rb`](1.5-tidy-routes.md) | draft | 1.1, 1.2 |
 | 1.6 | [Background job backend](1.6-job-backend.md) | draft | — |
 

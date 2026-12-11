@@ -62,7 +62,7 @@ class DuserMetricsController < ApplicationController
   def create
     Rails.logger.info "Params: #{params}"
     if params.has_key?(:clone_id)
-     @duser_metric = DuserMetric.find(params[:clone_id]).dup
+     @duser_metric = DuserMetric.find(params[:clone_id]).dup_as_manual
     else
      @duser_metric = DuserMetric.new(duser_metric_params)
      @duser_metric.duser_id = current_duser.id
@@ -90,7 +90,7 @@ class DuserMetricsController < ApplicationController
   # POST /duser_metrics.json
   def create_disable
     if params.has_key?(:clone_id)
-     @duser_metric = DuserMetric.find(params[:clone_id]).dup
+     @duser_metric = DuserMetric.find(params[:clone_id]).dup_as_manual
     else
      @duser_metric = DuserMetric.new(duser_metric_params)
     end

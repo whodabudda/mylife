@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_10_150000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_10_160000) do
   create_table "active_storage_attachments", charset: "latin1", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -102,6 +102,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_10_150000) do
     t.bigint "metric_id", null: false
     t.datetime "created_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "updated_at", precision: nil, default: -> { "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" }, null: false
+    t.string "source", default: "manual", null: false
+    t.string "external_id"
+    t.index ["duser_id", "metric_id", "source", "external_id"], name: "index_duser_metrics_on_source_key", unique: true
     t.index ["duser_id"], name: "index_duser_metrics_on_duser_id"
     t.index ["metric_id"], name: "index_duser_metrics_on_metric_id"
   end
